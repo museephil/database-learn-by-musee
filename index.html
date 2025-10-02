@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Types of Databases</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #10b981, #34d399, #6ee7b7);
+            z-index: 1000;
+            transition: width 0.3s ease;
+        }
+        
+        .dark .progress-bar {
+            background: linear-gradient(90deg, #065f46, #047857, #059669);
+        }
+        
+        .floating-dots {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .dot {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+        
+        .card {
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+        }
+        
+        .dark .card:hover {
+            box-shadow: 0 20px 40px rgba(5, 95, 70, 0.4);
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .floating-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+        
+        .dark .floating-btn {
+            background: linear-gradient(135deg, #065f46, #047857);
+        }
+        
+        .floating-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.6);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 8px 35px rgba(16, 185, 129, 0.8); }
+        }
+        
+        .tv-footer {
+            background: linear-gradient(90deg, #059669, #10b981);
+            color: white;
+            padding: 10px 0;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            z-index: 999;
+            overflow: hidden;
+        }
+        
+        .dark .tv-footer {
+            background: linear-gradient(90deg, #064e3b, #065f46);
+        }
+        
+        .scrolling-text {
+            display: flex;
+            animation: scroll-left 15s linear infinite;
+            white-space: nowrap;
+        }
+        
+        @keyframes scroll-left {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        .hero-title {
+            background: linear-gradient(135deg, #059669, #10b981, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .dark .hero-title {
+            background: linear-gradient(135deg, #047857, #059669, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .modal {
+            backdrop-filter: blur(10px);
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .theme-toggle {
+            background: linear-gradient(135deg, #10b981, #34d399);
+            transition: all 0.3s ease;
+        }
+        
+        .dark .theme-toggle {
+            background: linear-gradient(135deg, #065f46, #047857);
+        }
+        
+        @media (max-width: 768px) {
+            .floating-btn {
+                bottom: 70px;
+                right: 20px;
+                padding: 12px 20px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 transition-colors duration-300">
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <!-- Floating Background Animation -->
+    <div class="floating-dots" id="floatingDots"></div>
+    
+    <!-- Top Navigation -->
+    <nav class="fixed top-4 left-4 right-4 z-50 flex justify-between items-center">
+        <!-- Search Container -->
+        <div class="search-container">
+            <div class="relative">
+                <input 
+                    type="text" 
+                    id="searchInput"
+                    placeholder="Search databases..." 
+                    class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-lg border border-green-200 dark:border-gray-600 rounded-full pl-12 pr-4 py-3 w-80 text-base focus:outline-none focus:ring-2 focus:ring-green-500 text-gray-700 dark:text-gray-200"
+                >
+                <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 text-green-500 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </div>
+        </div>
+        
+        <!-- Theme Toggle -->
+        <button 
+            id="themeToggle"
+            class="theme-toggle p-3 rounded-full text-white hover:scale-110 transition-all duration-300"
+        >
+            <svg id="sunIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+            </svg>
+            <svg id="moonIcon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+        </button>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="min-h-screen flex items-center justify-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 dark:from-gray-900 dark:via-gray-800 dark:to-green-900"></div>
+        <div class="text-center z-10 fade-in">
+            <h1 class="hero-title text-6xl md:text-8xl font-bold mb-6">
+                Types of Databases
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto px-4">
+                Explore the diverse world of database technologies, from traditional relational systems to modern specialized solutions
+            </p>
+        </div>
+    </section>
+    
+    <!-- Database Cards Grid -->
+    <section class="container mx-auto px-4 py-20">
+        <div id="databaseGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Database cards will be populated by JavaScript -->
+        </div>
+        
+        <!-- No Results Message -->
+        <div id="noResults" class="hidden text-center py-20">
+            <div class="text-6xl mb-4">🔍</div>
+            <h3 class="text-2xl font-bold text-gray-600 dark:text-gray-300 mb-2">No databases found</h3>
+            <p class="text-gray-500 dark:text-gray-400">Try adjusting your search terms</p>
+        </div>
+    </section>
+    
+    <!-- Footer spacing for TV news ticker -->
+    <div class="h-16"></div>
+    
+    <!-- Database Detail Modal -->
+    <div id="detailModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-[1001] flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="p-8">
+                <div class="flex justify-between items-start mb-6">
+                    <div class="flex items-center">
+                        <span id="modalIcon" class="text-5xl mr-4"></span>
+                        <h2 id="modalTitle" class="text-3xl font-bold text-green-800 dark:text-green-400"></h2>
+                    </div>
+                    <button id="closeModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-3xl">×</button>
+                </div>
+                
+                <div id="modalContent" class="text-gray-700 dark:text-gray-300">
+                    <!-- Content will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating Feedback Button -->
+    <button class="floating-btn" onclick="window.open('https://mail.google.com/mail/?view=cm&to=philipmuseedavid@gmail.com&su=Database%20Types%20Feedback', '_blank')">
+        💬 Send Feedback
+    </button>
+    
+    <!-- TV News Style Footer -->
+    <div class="tv-footer">
+        <div class="scrolling-text">
+            <span class="mr-16">📧 Contact: philipmuseedavid@gmail.com</span>
+            <span class="mr-16">🌐 Learn more about database technologies</span>
+            <span class="mr-16">💡 Choose the right database for your project</span>
+            <span class="mr-16">📧 Contact: philipmuseedavid@gmail.com</span>
+        </div>
+    </div>
+    
+    <script>
+        // Database data
+        const databases = [
+            {
+                id: 'relational',
+                icon: '📊',
+                title: 'Relational Database',
+                description: 'Structured data in tables with rows and columns, connected through relationships and enforced by ACID properties.',
+                examples: 'MySQL, PostgreSQL, Oracle, SQL Server',
+                detailed: `
+                    <h3 class="text-2xl font-bold mb-4 text-green-700 dark:text-green-400">What is a Relational Database?</h3>
+                    <p class="mb-4">Relational databases are the backbone of most business applications today. They organize data into tables (relations) with rows and columns, where each row represents a record and each column represents an attribute.</p>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Key Features:</h4>
+                    <ul class="list-disc pl-6 mb-4 space-y-2">
+                        <li><strong>ACID Compliance:</strong> Ensures Atomicity, Consistency, Isolation, and Durability</li>
+                        <li><strong>SQL Support:</strong> Uses Structured Query Language for data manipulation</li>
+                        <li><strong>Normalization:</strong> Reduces data redundancy through proper table design</li>
+                        <li><strong>Referential Integrity:</strong> Maintains consistency through foreign key constraints</li>
+                    </ul>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Best Use Cases:</h4>
+                    <ul class="list-disc pl-6 mb-4 space-y-2">
+                        <li>Financial systems requiring strict consistency</li>
+                        <li>E-commerce platforms</li>
+                        <li>Customer relationship management (CRM) systems</li>
+                        <li>Enterprise resource planning (ERP) applications</li>
+                    </ul>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Popular Examples:</h4>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>MySQL:</strong> Open-source, widely used for web applications</li>
+                        <li><strong>PostgreSQL:</strong> Advanced open-source with strong JSON support</li>
+                        <li><strong>Oracle:</strong> Enterprise-grade with advanced features</li>
+                        <li><strong>SQL Server:</strong> Microsoft's enterprise database solution</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'keyvalue',
+                icon: '🗝️',
+                title: 'Key-Value Database',
+                description: 'Simple storage model using unique keys to access values. Highly scalable and fast for simple queries.',
+                examples: 'Redis, Amazon DynamoDB, Apache Cassandra',
+                detailed: `
+                    <h3 class="text-2xl font-bold mb-4 text-green-700 dark:text-green-400">What is a Key-Value Database?</h3>
+                    <p class="mb-4">Key-value databases are the simplest form of NoSQL databases. They store data as a collection of key-value pairs, similar to a hash table or dictionary structure.</p>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Key Features:</h4>
+                    <ul class="list-disc pl-6 mb-4 space-y-2">
+                        <li><strong>Simple Schema:</strong> No complex relationships or table structures</li>
+                        <li><strong>High Performance:</strong> Optimized for fast read/write operations</li>
+                        <li><strong>Horizontal Scalability:</strong> Easy to distribute across multiple servers</li>
+                        <li><strong>Flexible Values:</strong> Can store strings, numbers, JSON, or binary data</li>
+                    </ul>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Best Use Cases:</h4>
+                    <ul class="list-disc pl-6 mb-4 space-y-2">
+                        <li>Caching and session management</li>
+                        <li>Shopping carts in e-commerce</li>
+                        <li>User preference storage</li>
+                        <li>Real-time recommendations</li>
+                        <li>Gaming leaderboards</li>
+                    </ul>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Popular Examples:</h4>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Redis:</strong> In-memory data structure store, often used for caching</li>
+                        <li><strong>Amazon DynamoDB:</strong> Fully managed NoSQL database service</li>
+                        <li><strong>Apache Cassandra:</strong> Distributed database for handling large amounts of data</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'document',
+                icon: '📄',
+                title: 'Document Database',
+                description: 'Stores data in document format (JSON, BSON, XML). Flexible schema for semi-structured data.',
+                examples: 'MongoDB, CouchDB, Amazon DocumentDB',
+                detailed: `
+                    <h3 class="text-2xl font-bold mb-4 text-green-700 dark:text-green-400">What is a Document Database?</h3>
+                    <p class="mb-4">Document databases store data in document format, typically JSON, BSON, or XML. Each document can contain nested structures, arrays, and key-value pairs, providing flexibility for complex data models.</p>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Key Features:</h4>
+                    <ul class="list-disc pl-6 mb-4 space-y-2">
+                        <li><strong>Schema Flexibility:</strong> Documents can have varying structures</li>
+                        <li><strong>Rich Data Types:</strong> Support for arrays, nested objects, and complex data types</li>
+                        <li><strong>Intuitive Querying:</strong> Query documents using familiar JSON-like syntax</li>
+                        <li><strong>Horizontal Scaling:</strong> Built for distributed architectures</li>
+                    </ul>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Best Use Cases:</h4>
+                    <ul class="list-disc pl-6 mb-4 space-y-2">
+                        <li>Content management systems</li>
+                        <li>Product catalogs with varying attributes</li>
+                        <li>User profiles and personalization</li>
+                        <li>Internet of Things (IoT) data</li>
+                        <li>Mobile application backends</li>
+                    </ul>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Popular Examples:</h4>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>MongoDB:</strong> Most popular document database with rich query capabilities</li>
+                        <li><strong>CouchDB:</strong> Multi-master replication and offline-first design</li>
+                        <li><strong>Amazon DocumentDB:</strong> MongoDB-compatible managed service</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'graph',
+                icon: '🕸️',
+                title: 'Graph Database',
+                description: 'Stores data as nodes and relationships. Perfect for complex interconnected data and network analysis.',
+                examples: 'Neo4j, Amazon Neptune, ArangoDB',
+                detailed: `
+                    <h3 class="text-2xl font-bold mb-4 text-green-700 dark:text-green-400">What is a Graph Database?</h3>
+                    <p class="mb-4">Graph databases excel at managing highly connected data. They store data as nodes (entities) and edges (relationships), making it easy to traverse complex relationships and discover patterns.</p>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Key Features:</h4>
+                    <ul class="list-disc pl-6 mb-4 space-y-2">
+                        <li><strong>Relationship-Centric:</strong> First-class support for relationships between data</li>
+                        <li><strong>Traversal Efficiency:</strong> Fast navigation through connected data</li>
+                        <li><strong>Pattern Matching:</strong> Powerful query languages for finding patterns</li>
+                        <li><strong>Real-time Analysis:</strong> Instant insights from connected data</li>
+                    </ul>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Best Use Cases:</h4>
+                    <ul class="list-disc pl-6 mb-4 space-y-2">
+                        <li>Social networks and friend recommendations</li>
+                        <li>Fraud detection and security analysis</li>
+                        <li>Knowledge graphs and semantic search</li>
+                        <li>Supply chain and logistics optimization</li>
+                        <li>Recommendation engines</li>
+                    </ul>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Popular Examples:</h4>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Neo4j:</strong> Leading graph database with Cypher query language</li>
+                        <li><strong>Amazon Neptune:</strong> Fully managed graph database service</li>
+                        <li><strong>ArangoDB:</strong> Multi-model database supporting graphs, documents, and key-value</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'widecolumn',
+                icon: '📋',
+                title: 'Wide-Column Database',
+                description: 'Column-family storage for handling large amounts of data across distributed systems.',
+                examples: 'Apache Cassandra, HBase, Google Bigtable',
+                detailed: `
+                    <h3 class="text-2xl font-bold mb-4 text-green-700 dark:text-green-400">What is a Wide-Column Database?</h3>
+                    <p class="mb-4">Wide-column databases store data in column families rather than traditional rows and columns. They're designed to handle massive amounts of data across distributed systems with high availability and performance.</p>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Key Features:</h4>
+                    <ul class="list-disc pl-6 mb-4 space-y-2">
+                        <li><strong>Column-Family Structure:</strong> Flexible schema with grouped columns</li>
+                        <li><strong>Massive Scalability:</strong> Designed for petabyte-scale data</li>
+                        <li><strong>High Availability:</strong> No single points of failure</li>
+                        <li><strong>Tunable Consistency:</strong> Balance between consistency and performance</li>
+                    </ul>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Best Use Cases:</h4>
+                    <ul class="list-disc pl-6 mb-4 space-y-2">
+                        <li>Time-series data and IoT sensor data</li>
+                        <li>Activity feeds and messaging systems</li>
+                        <li>Product catalogs and inventory management</li>
+                        <li>Financial trading systems</li>
+                        <li>Web analytics and clickstream data</li>
+                    </ul>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-600 dark:text-green-300">Popular Examples:</h4>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Apache Cassandra:</strong> Highly scalable with no single point of failure</li>
+                        <li><strong>HBase:</strong> Built on Hadoop, excellent for real-time analytics</li>
+                        <li><strong>Google Bigtable:</strong> Google's proprietary wide-column store</li>
+                    </ul>
+                `
+            }
+        ];
+
+        // Initialize the application
+        function initApp() {
+            console.log('Initializing app...');
+            initializeTheme();
+            createFloatingDots();
+            renderDatabases();
+            setupEventListeners();
+            
+            // Initial hero animation
+            setTimeout(() => {
+                const heroElement = document.querySelector('.fade-in');
+                if (heroElement) {
+                    heroElement.classList.add('visible');
+                }
+            }, 500);
+        }
+
+        // Theme Management
+        function initializeTheme() {
+            const isDark = localStorage.getItem('darkMode') === 'true' || 
+                          (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            
+            updateTheme(isDark);
+        }
+
+        function updateTheme(isDark) {
+            const html = document.documentElement;
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            
+            if (isDark) {
+                html.classList.add('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                html.classList.remove('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const newTheme = !isDark;
+            
+            localStorage.setItem('darkMode', newTheme.toString());
+            updateTheme(newTheme);
+            updateDotColors();
+        }
+
+        // Search functionality
+        function filterDatabases(searchTerm) {
+            const filteredDatabases = databases.filter(db => 
+                db.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                db.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                db.examples.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            
+            renderDatabases(filteredDatabases);
+            
+            const noResults = document.getElementById('noResults');
+            if (filteredDatabases.length === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+        }
+
+        // Render database cards
+        function renderDatabases(databasesToRender = databases) {
+            const grid = document.getElementById('databaseGrid');
+            if (!grid) {
+                console.error('Database grid not found');
+                return;
+            }
+            
+            grid.innerHTML = '';
+            
+            databasesToRender.forEach((db, index) => {
+                const card = document.createElement('div');
+                card.className = 'card bg-gradient-to-br from-green-100 to-emerald-100 dark:from-green-800 dark:to-green-700 p-6 rounded-2xl border border-green-200 dark:border-green-600 fade-in';
+                card.style.transitionDelay = (index * 0.1) + 's';
+                card.innerHTML = `
+                    <div class="text-4xl mb-4">${db.icon}</div>
+                    <h3 class="text-xl font-bold text-green-800 dark:text-green-100 mb-3">${db.title}</h3>
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${db.description}</p>
+                    <div class="text-sm text-green-600 dark:text-green-300 font-medium">Examples: ${db.examples}</div>
+                `;
+                
+                card.addEventListener('click', () => openModal(db));
+                grid.appendChild(card);
+            });
+            
+            // Trigger animations
+            setTimeout(() => {
+                document.querySelectorAll('.card.fade-in').forEach(element => {
+                    element.classList.add('visible');
+                });
+            }, 100);
+        }
+
+        // Modal functionality
+        function openModal(database) {
+            const modal = document.getElementById('detailModal');
+            const modalIcon = document.getElementById('modalIcon');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+            
+            if (modal && modalIcon && modalTitle && modalContent) {
+                modalIcon.textContent = database.icon;
+                modalTitle.textContent = database.title;
+                modalContent.innerHTML = database.detailed;
+                
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('detailModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Progress Bar
+        function updateProgressBar() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            const progressBar = document.getElementById('progressBar');
+            if (progressBar) {
+                progressBar.style.width = scrolled + '%';
+            }
+        }
+
+        // Create floating dots
+        function createFloatingDots() {
+            const container = document.getElementById('floatingDots');
+            if (!container) return;
+            
+            const colors = ['#10b981', '#34d399', '#6ee7b7', '#a7f3d0'];
+            const darkColors = ['#065f46', '#047857', '#059669', '#10b981'];
+            
+            for (let i = 0; i < 20; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                const size = Math.random() * 20 + 10;
+                dot.style.width = size + 'px';
+                dot.style.height = size + 'px';
+                
+                const colorIndex = Math.floor(Math.random() * colors.length);
+                dot.style.backgroundColor = colors[colorIndex];
+                dot.dataset.darkColor = darkColors[colorIndex];
+                dot.dataset.lightColor = colors[colorIndex];
+                
+                dot.style.left = Math.random() * 100 + '%';
+                dot.style.animationDelay = Math.random() * 20 + 's';
+                dot.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                container.appendChild(dot);
+            }
+        }
+
+        // Update dot colors based on theme
+        function updateDotColors() {
+            const dots = document.querySelectorAll('.dot');
+            const isDark = document.documentElement.classList.contains('dark');
+            
+            dots.forEach(dot => {
+                if (isDark && dot.dataset.darkColor) {
+                    dot.style.backgroundColor = dot.dataset.darkColor;
+                } else if (dot.dataset.lightColor) {
+                    dot.style.backgroundColor = dot.dataset.lightColor;
+                }
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    filterDatabases(e.target.value);
+                });
+            }
+            
+            // Theme toggle
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', toggleTheme);
+            }
+            
+            // Modal close events
+            const closeModalBtn = document.getElementById('closeModal');
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', closeModal);
+            }
+            
+            const detailModal = document.getElementById('detailModal');
+            if (detailModal) {
+                detailModal.addEventListener('click', (e) => {
+                    if (e.target === e.currentTarget) {
+                        closeModal();
+                    }
+                });
+            }
+            
+            // Escape key to close modal
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+            
+            // Scroll events
+            window.addEventListener('scroll', updateProgressBar);
+            
+            // Theme change listener for system preference
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+                if (!localStorage.getItem('darkMode')) {
+                    updateTheme(event.matches);
+                    updateDotColors();
+                }
+            });
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
